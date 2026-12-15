@@ -1,5 +1,6 @@
-﻿lambda-package.zip
-lambda-temp/
-.git/
-
-desktop.ini
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+.aws-sam/

@@ -1,0 +1,21 @@
+{
+  "name": "capstone6-container-build",
+  "description": "Build and push Capstone 6 web and worker Docker images",
+  "serviceRole": "arn:aws:iam::325657596892:role/capstone6-codebuild-role",
+  "source": {
+    "type": "CODEPIPELINE",
+    "buildspec": "pipeline/buildspec.yml"
+  },
+  "artifacts": {
+    "type": "CODEPIPELINE"
+  },
+  "environment": {
+    "type": "LINUX_CONTAINER",
+    "image": "aws/codebuild/standard:7.0",
+    "computeType": "BUILD_GENERAL1_SMALL",
+    "privilegedMode": true,
+    "imagePullCredentialsType": "CODEBUILD"
+  },
+  "timeoutInMinutes": 30,
+  "queuedTimeoutInMinutes": 60
+}

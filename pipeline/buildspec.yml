@@ -1,0 +1,28 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - REGION=eu-west-2
+      - WEB_REPO=capstone6-web
+      - WORKER_REPO=capstone6-worker
+      - IMAGE_TAG=${CODEBUILD_RESOLVED_SOURCE_VERSION:0:7}
+      - aws ecr get-login-password --region $REGION | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com
+
+  build:
+    commands:
+      - docker build -t $ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$WEB_REPO:$IMAGE_TAG -f app/web/Dockerfile app/web
+      - docker build -t $ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$WORKER_REPO:$IMAGE_TAG -f app/worker/Dockerfile app/worker
+
+  post_build:
+    commands:
+      - docker push $ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$WEB_REPO:$IMAGE_TAG
+      - docker push $ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$WORKER_REPO:$IMAGE_TAG
+      - printf '[{"name":"web","imageUri":"%s"}]' "$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$WEB_REPO:$IMAGE_TAG" > web-imagedefinitions.json
+      - printf '[{"name":"worker","imageUri":"%s"}]' "$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$WORKER_REPO:$IMAGE_TAG" > worker-imagedefinitions.json
+
+artifacts:
+  files:
+    - web-imagedefinitions.json
+    - worker-imagedefinitions.json

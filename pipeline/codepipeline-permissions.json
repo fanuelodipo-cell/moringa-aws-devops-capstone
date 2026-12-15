@@ -1,0 +1,58 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ArtifactBucketAccess",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketVersioning",
+        "s3:GetBucketAcl",
+        "s3:ListBucket",
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:PutObject",
+        "s3:PutObjectAcl"
+      ],
+      "Resource": [
+        "arn:aws:s3:::capstone6-pipeline-artifacts-325657596892-eu-west-2",
+        "arn:aws:s3:::capstone6-pipeline-artifacts-325657596892-eu-west-2/*"
+      ]
+    },
+    {
+      "Sid": "GitHubConnection",
+      "Effect": "Allow",
+      "Action": ["codeconnections:UseConnection"],
+      "Resource": "arn:aws:codeconnections:eu-west-2:325657596892:connection/b8f6a1d7-468a-4057-b3e9-a57998789de9"
+    },
+    {
+      "Sid": "CodeBuildAccess",
+      "Effect": "Allow",
+      "Action": [
+        "codebuild:StartBuild",
+        "codebuild:BatchGetBuilds"
+      ],
+      "Resource": "arn:aws:codebuild:eu-west-2:325657596892:project/capstone6-container-build"
+    },
+    {
+      "Sid": "ECSDeployment",
+      "Effect": "Allow",
+      "Action": [
+        "ecs:DescribeServices",
+        "ecs:DescribeTaskDefinition",
+        "ecs:DescribeClusters",
+        "ecs:RegisterTaskDefinition",
+        "ecs:UpdateService"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PassECSTaskRoles",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": [
+        "arn:aws:iam::325657596892:role/capstone6-ecsTaskExecutionRole",
+        "arn:aws:iam::325657596892:role/capstone6-ecsTaskRole"
+      ]
+    }
+  ]
+}
