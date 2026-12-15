@@ -7,7 +7,7 @@ phases:
       - REGION=eu-west-2
       - WEB_REPO=capstone6-web
       - WORKER_REPO=capstone6-worker
-      - IMAGE_TAG=${CODEBUILD_RESOLVED_SOURCE_VERSION:0:7}
+      - IMAGE_TAG=$(printf "%s" "$CODEBUILD_RESOLVED_SOURCE_VERSION" | cut -c 1-7)
       - aws ecr get-login-password --region $REGION | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com
 
   build:

@@ -1,0 +1,113 @@
+{
+  "pipeline": {
+    "name": "capstone6-resilient-pipeline",
+    "roleArn": "arn:aws:iam::325657596892:role/capstone6-codepipeline-role",
+    "artifactStore": {
+      "type": "S3",
+      "location": "capstone6-pipeline-artifacts-325657596892-eu-west-2"
+    },
+    "stages": [
+      {
+        "name": "Source",
+        "actions": [
+          {
+            "name": "GitHubSource",
+            "actionTypeId": {
+              "category": "Source",
+              "owner": "AWS",
+              "provider": "CodeStarSourceConnection",
+              "version": "1"
+            },
+            "configuration": {
+              "ConnectionArn": "arn:aws:codeconnections:eu-west-2:325657596892:connection/b8f6a1d7-468a-4057-b3e9-a57998789de9",
+              "FullRepositoryId": "fanuelodipo-cell/moringa-aws-devops-capstone",
+              "BranchName": "main",
+              "OutputArtifactFormat": "CODE_ZIP",
+              "DetectChanges": "true"
+            },
+            "outputArtifacts": [
+              {
+                "name": "SourceArtifact"
+              }
+            ],
+            "runOrder": 1
+          }
+        ]
+      },
+      {
+        "name": "Build",
+        "actions": [
+          {
+            "name": "BuildBothImages",
+            "actionTypeId": {
+              "category": "Build",
+              "owner": "AWS",
+              "provider": "CodeBuild",
+              "version": "1"
+            },
+            "configuration": {
+              "ProjectName": "capstone6-container-build"
+            },
+            "inputArtifacts": [
+              {
+                "name": "SourceArtifact"
+              }
+            ],
+            "outputArtifacts": [
+              {
+                "name": "BuildArtifact"
+              }
+            ],
+            "runOrder": 1
+          }
+        ]
+      },
+      {
+        "name": "Deploy",
+        "actions": [
+          {
+            "name": "DeployWebService",
+            "actionTypeId": {
+              "category": "Deploy",
+              "owner": "AWS",
+              "provider": "ECS",
+              "version": "1"
+            },
+            "configuration": {
+              "ClusterName": "capstone6-resilient-cluster",
+              "ServiceName": "capstone6-web-service",
+              "FileName": "web-imagedefinitions.json"
+            },
+            "inputArtifacts": [
+              {
+                "name": "BuildArtifact"
+              }
+            ],
+            "runOrder": 1
+          },
+          {
+            "name": "DeployWorkerService",
+            "actionTypeId": {
+              "category": "Deploy",
+              "owner": "AWS",
+              "provider": "ECS",
+              "version": "1"
+            },
+            "configuration": {
+              "ClusterName": "capstone6-resilient-cluster",
+              "ServiceName": "capstone6-worker-service",
+              "FileName": "worker-imagedefinitions.json"
+            },
+            "inputArtifacts": [
+              {
+                "name": "BuildArtifact"
+              }
+            ],
+            "runOrder": 1
+          }
+        ]
+      }
+    ],
+    "version": 1
+  }
+}
